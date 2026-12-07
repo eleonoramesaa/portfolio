@@ -5,22 +5,17 @@ location: Miami, FL
 # Put your photo at public/photos/me/ and set the path, e.g. /photos/me/headshot.jpg
 photo: ""
 about:
+  # One paragraph for every page. To give a lens its own version, add `product:` or `engineering:` below.
   neutral: >
-    I'm a Computer Science student at FIU, graduating in May 2027. At Akamai I built a
-    tool that cut a 2-hour configuration change to under 30 minutes. At Royal Caribbean I
-    packaged our AI agent tooling so 30+ project managers can install it themselves. My
-    habit is to work out which problem matters most first, then build the fix myself.
-  product: >
-    I'm studying Computer Science at FIU (May 2027), and I mix engineering with product
-    and strategy work. At Akamai I found what was slowing down configuration changes and
-    built a tool that made them about 70% faster. At Royal Caribbean I turned our AI agent
-    setup into a framework that 30+ project managers can install.
-  engineering: >
-    I'm a Computer Science student at FIU (May 2027) and I build full-stack tools. At
-    Akamai I wrote a patch validation service in FastAPI, Svelte and PostgreSQL that 15+
-    engineers adopted. At Royal Caribbean I packaged a Jira MCP integration so it installs
-    in any IDE, and connected a Copilot Studio agent to live project data through Power
-    Automate.
+    I'm Eleonora, a senior studying computer science at FIU. Product management pulled me
+    in because I like figuring out why something is broken before deciding what to build.
+    Outside of work I'm usually reading (right now it's *My Year of Rest and Relaxation*,
+    a funny pick for someone who rarely sits still), and books have made me pay closer
+    attention to how other people think, which helps every time I talk to a user. I also
+    train on lyra and trapeze, where every new move starts as something my body can't do
+    yet. I learn it in small pieces and fall out of most of them before it finally holds,
+    and I approach a messy product problem the same way: split it up, test the parts, and
+    keep adjusting.
 contact:
   linkedin: https://www.linkedin.com/in/eleonoramesa/
   github: https://github.com/eleonoramesaa
