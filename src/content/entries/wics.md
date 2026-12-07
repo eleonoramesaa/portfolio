@@ -8,30 +8,26 @@ location: Miami, FL
 
 headline:
   neutral: Brand and communications for a ~200-member organization.
-  product: One message, 4+ channels, aligned with board, advisors and partners.
+  product: Keeping our messaging consistent across 4+ channels.
 
 writeup:
   neutral: |
-    I lead brand strategy and communications for a ~200-member organization. I own
-    external messaging across 4+ channels and line up promotional timelines with the
-    board, advisors and partners.
+    I lead brand strategy and communications for a ~200-member organization. I own our
+    external messaging on 4+ channels and line up promotional timelines with the board,
+    advisors and partners.
   product: |
-    **Challenge.** A ~200-member organization with partners and advisors needs one
-    consistent voice across every channel.
-
-    **Action.** I own the brand strategy and external messaging, and I align each
-    promotional timeline with the board, advisors and partners before it goes out.
-
-    **Result.** Coordinated messaging across 4+ channels.
+    I own brand strategy and external messaging for a ~200-member organization. Before a
+    campaign goes out, I line up its timeline with the board, advisors and partners, so
+    the same message runs on all 4+ of our channels.
 
 diagrams:
   - title: How a campaign goes out
     lens: both
     steps:
-      - { label: Align, text: "Timeline agreed with board, advisors and partners." }
-      - { label: Shape, text: "One message, on brand." }
-      - { label: Publish, text: "Across 4+ channels." }
-      - { label: Reach, text: "~200 members and partners." }
+      - { label: Align, text: "Agree on the timeline with the board, advisors and partners." }
+      - { label: Write, text: "Draft one message for every channel." }
+      - { label: Publish, text: "Post it on 4+ channels." }
+      - { label: Reach, text: "~200 members, plus partners." }
 
 photos:
   - { src: "", alt: "WiCS event poster", note: "fall posters" }
