@@ -1,0 +1,101 @@
+---
+interface Props {
+  contact: { linkedin: string; github: string };
+  location: string;
+}
+const { contact, location } = Astro.props;
+const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
+---
+<section class="section wrap" id="contact">
+  <hr class="divider" />
+  <div class="grid">
+    <div class="reveal">
+      <h2 class="section-title">Let's <em>talk.</em></h2>
+      <dl class="links">
+        <div><dt class="label">LinkedIn</dt><dd><a href={contact.linkedin} target="_blank" rel="noopener">in/{handle(contact.linkedin)} ↗</a></dd></div>
+        <div><dt class="label">GitHub</dt><dd><a href={contact.github} target="_blank" rel="noopener">@{handle(contact.github)} ↗</a></dd></div>
+        <div><dt class="label">Based in</dt><dd>{location}</dd></div>
+      </dl>
+    </div>
+
+    <form class="form reveal" method="post" action="/api/contact" id="contact-form">
+      <label><span class="label">Your name</span><input name="name" required maxlength="100" autocomplete="name" /></label>
+      <label><span class="label">Your email</span><input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+      <label><span class="label">Message</span><textarea name="message" required maxlength="5000" rows="6"></textarea></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <div class="row">
+        <button type="submit">Send message</button>
+        <p class="status label" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 96px); padding-top: clamp(48px, 8vw, 96px); }
+  .links { display: grid; gap: 18px; margin-top: 40px; }
+  .links div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; }
+  .links dd { font-size: 20px; overflow-wrap: anywhere; }
+  .form { display: grid; gap: 22px; align-content: start; }
+  .form label { display: grid; gap: 8px; }
+  input, textarea {
+    font: inherit;
+    font-size: 17px;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--muted);
+    padding: 8px 0;
+    resize: vertical;
+  }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--accent); }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  button {
+    font: 13px var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bg);
+    background: var(--accent);
+    border: 0;
+    padding: 14px 20px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.1); }
+  button[disabled] { opacity: 0.6; cursor: progress; }
+  .status { text-transform: none; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+    .links div { grid-template-columns: 90px 1fr; }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const status = form.querySelector('.status')!;
+  const button = form.querySelector('button')!;
+  const params = new URLSearchParams(location.search);
+  if (params.has('sent')) status.textContent = 'Thanks! Your message is on its way.';
+  if (params.has('error')) status.textContent = 'Something went wrong. Please reach me on LinkedIn instead.';
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      form.reset();
+      status.textContent = 'Thanks! Your message is on its way.';
+    } catch (err) {
+      status.textContent = `${(err as Error).message}. You can also reach me on LinkedIn.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

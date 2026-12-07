@@ -1,0 +1,57 @@
+---
+import { rampFor, type DiagramLens } from '../lib/lens';
+
+interface Props {
+  title: string;
+  lens: DiagramLens;
+  steps: { label: string; text: string }[];
+}
+const { title, lens, steps } = Astro.props;
+const ramp = rampFor(lens);
+const textColor = lens === 'product' ? 'var(--warm-text)' : lens === 'engineering' ? 'var(--cool-text)' : 'var(--ink)';
+---
+<figure class="diagram" style={`--text:${textColor}`}>
+  <figcaption class="label">
+    {lens !== 'both' && <span class="kind">{lens === 'product' ? 'Thinking' : 'System'}</span>}
+    {title}
+  </figcaption>
+  <ol>
+    {steps.map((s, i) => (
+      <li style={`--c:${ramp[Math.min(i, ramp.length - 1)]}`}>
+        <span class="step-label">{s.label}</span>
+        <span class="step-text">{s.text}</span>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .diagram { display: grid; gap: 14px; }
+  .label { display: flex; gap: 10px; align-items: baseline; color: var(--muted); }
+  .kind { color: var(--text); }
+  ol { list-style: none; padding: 0; display: grid; gap: 14px; }
+  li {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--c);
+    background: rgba(255, 255, 255, 0.015);
+  }
+  li + li::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: -15px;
+    height: 14px;
+    border-left: 1px dashed var(--muted);
+  }
+  .step-label {
+    font: 12px var(--mono);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .step-text { font-size: 16px; line-height: 1.4; color: var(--ink); }
+</style>

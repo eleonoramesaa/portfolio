@@ -1,0 +1,91 @@
+---
+import { pick, md, LENS_LABEL, type Lens } from '../lib/lens';
+import Print from './Print.astro';
+
+interface Props {
+  profile: {
+    name: string;
+    tagline: string;
+    location: string;
+    photo: string;
+    about: { neutral: string; product?: string; engineering?: string };
+  };
+  lens: Lens;
+}
+const { profile, lens } = Astro.props;
+const [first, ...rest] = profile.name.split(' ');
+---
+<header class="hero wrap">
+  <div class="glow" aria-hidden="true"></div>
+  <nav class="top label">
+    <a href="/">{profile.name}</a>
+    <span class="nav-links">
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </span>
+  </nav>
+
+  <div class="hero-grid">
+    <div class="hero-text">
+      <p class="label meta">
+        {profile.tagline} · {profile.location}
+        {lens !== 'neutral' && <span class="lens-tag">{LENS_LABEL[lens]}</span>}
+      </p>
+      <h1 class="name">{first} <em>{rest.join(' ')}</em></h1>
+      <div class="about" set:html={md(pick(profile.about, lens))} />
+    </div>
+    <div class="hero-photo">
+      <Print src={profile.photo} alt={`Portrait of ${profile.name}`} note="hi, it's me!" tilt={3} size="lg" />
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero { position: relative; padding-top: 28px; }
+  .glow {
+    position: absolute;
+    z-index: -1;
+    left: -10%;
+    top: 80px;
+    width: 90%;
+    height: 420px;
+    background: var(--spectral);
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.32;
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(0, 0) rotate(-4deg) scale(1); }
+    to { transform: translate(8%, 30px) rotate(4deg) scale(1.08); }
+  }
+  .top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .top a { text-decoration: none; }
+  .nav-links { display: flex; gap: 22px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    gap: clamp(32px, 6vw, 80px);
+    padding-block: clamp(64px, 12vw, 140px) clamp(24px, 4vw, 48px);
+  }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .lens-tag { color: var(--accent); border: 1px solid currentColor; padding: 3px 8px; }
+  .name {
+    font-weight: 300;
+    font-size: clamp(64px, 11vw, 148px);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    margin: 22px 0 32px;
+  }
+  .name em { color: var(--muted); }
+  .about { max-width: 34em; font-size: 19px; color: var(--ink); }
+  .hero-photo { justify-self: center; }
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-photo { order: -1; justify-self: start; width: min(250px, 64vw); }
+    .hero-photo :global(.print.lg) { width: 100%; }
+    .nav-links { gap: 14px; }
+  }
+</style>

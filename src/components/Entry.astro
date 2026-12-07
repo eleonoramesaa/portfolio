@@ -1,0 +1,128 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { pick, md, showsDiagram, dotColor, type Lens } from '../lib/lens';
+import Diagram from './Diagram.astro';
+import Print from './Print.astro';
+
+interface Props {
+  entry: CollectionEntry<'entries'>;
+  lens: Lens;
+  index: number;
+}
+const { entry, lens, index } = Astro.props;
+const d = entry.data;
+const diagrams = d.diagrams.filter((g) => showsDiagram(g.lens, lens));
+const tilts = [-4, 3, -2, 5, -3];
+---
+<details class="entry reveal" style={`--dot:${dotColor(lens, index)}`} id={entry.id}>
+  <summary>
+    <span class="dot" aria-hidden="true"></span>
+    <span class="dates label">{d.dates}</span>
+    <span class="who">
+      <span class="company">{d.company}</span>
+      <span class="role">{d.role}</span>
+    </span>
+    <span class="headline">{pick(d.headline, lens)}</span>
+    <span class="toggle" aria-hidden="true"></span>
+  </summary>
+
+  <div class="body">
+    {d.photos.length > 0 && (
+      <ul class="strip" aria-label={`Photos from ${d.company}`}>
+        {d.photos.map((p, i) => (
+          <li>
+            <button
+              type="button"
+              class="thumb"
+              data-viewer={entry.id}
+              data-index={i}
+              data-src={p.src}
+              data-alt={p.alt}
+              data-note={p.note ?? ''}
+              aria-label={`Open photo: ${p.alt}`}
+            >
+              <Print src={p.src} alt={p.alt} note={p.note} tilt={tilts[i % tilts.length]} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class:list={['detail', { solo: diagrams.length === 0 }]}>
+      <div class="text">
+        <div class="prose" set:html={md(pick(d.writeup, lens))} />
+        {(d.stack.length > 0 || d.location || d.link) && (
+          <p class="facts label">
+            {d.location && <span>{d.location}</span>}
+            {d.stack.map((s) => <span class="chip">{s}</span>)}
+            {d.link && <a href={d.link.href} target="_blank" rel="noopener">{d.link.label} ↗</a>}
+          </p>
+        )}
+      </div>
+      {diagrams.length > 0 && (
+        <div class="diagrams">
+          {diagrams.map((g) => <Diagram {...g} />)}
+        </div>
+      )}
+    </div>
+  </div>
+</details>
+
+<style>
+  .entry { position: relative; border-top: 1px solid var(--line); }
+  .entry::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s ease-out, content-visibility 0.5s allow-discrete; }
+  .entry[open]::details-content { block-size: auto; }
+
+  summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 14px 190px minmax(0, 1fr) minmax(0, 1.1fr) 28px;
+    align-items: baseline;
+    gap: 20px;
+    padding: 28px 0;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); align-self: center; box-shadow: 0 0 14px var(--dot); }
+  .who { display: grid; gap: 2px; }
+  .company { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.1; letter-spacing: -0.02em; }
+  .role { font-size: 15px; color: var(--muted); }
+  .headline { font-size: 17px; color: var(--muted); font-style: italic; }
+  summary:hover .company { color: var(--accent); }
+  .toggle { position: relative; width: 18px; height: 18px; align-self: center; justify-self: end; }
+  .toggle::before, .toggle::after { content: ''; position: absolute; inset: 8px 0 auto; height: 1px; background: var(--ink); transition: transform 0.3s ease-out; }
+  .toggle::after { transform: rotate(90deg); }
+  .entry[open] .toggle::after { transform: rotate(0); }
+
+  .body { padding: 8px 0 56px calc(14px + 20px); }
+  .strip { list-style: none; padding: 18px 4px 8px; display: flex; gap: 22px; overflow-x: auto; scrollbar-width: thin; }
+  .thumb { all: unset; cursor: zoom-in; display: block; }
+  .thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .thumb :global(.print:hover) { transform: rotate(0deg) scale(1.03); }
+  .entry[open] .thumb :global(.print) { animation: settle 0.7s ease-out both; }
+  .strip li:nth-child(2) .thumb :global(.print) { animation-delay: 0.08s; }
+  .strip li:nth-child(3) .thumb :global(.print) { animation-delay: 0.16s; }
+  @keyframes settle {
+    from { opacity: 0; transform: translateY(18px) rotate(0deg) scale(0.94); }
+    to { opacity: 1; transform: rotate(var(--tilt)); }
+  }
+
+  .detail { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); margin-top: 36px; }
+  .detail.solo { grid-template-columns: minmax(0, 40em); }
+  .prose { display: grid; gap: 1em; max-width: 36em; }
+  .prose :global(strong) { color: var(--accent); font-weight: 500; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 28px; align-items: center; }
+  .chip { border: 1px solid var(--line); padding: 3px 8px; color: var(--ink); }
+  .diagrams { display: grid; gap: 36px; align-content: start; }
+
+  @media (max-width: 860px) {
+    summary { grid-template-columns: 14px minmax(0, 1fr) 24px; gap: 6px 14px; }
+    .dates { grid-column: 2; grid-row: 1; }
+    .who { grid-column: 2; }
+    .headline { grid-column: 2; }
+    .toggle { grid-column: 3; grid-row: 1 / span 3; }
+    .dot { grid-row: 1; }
+    .body { padding-left: 0; }
+    .detail { grid-template-columns: 1fr; }
+  }
+</style>

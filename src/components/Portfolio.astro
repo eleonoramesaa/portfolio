@@ -1,0 +1,65 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import Entry from './Entry.astro';
+import Viewer from './Viewer.astro';
+import Contact from './Contact.astro';
+import { LENS_LABEL, type Lens } from '../lib/lens';
+
+interface Props { lens: Lens }
+const { lens } = Astro.props;
+
+const profile = (await getEntry('profile', 'profile'))!.data;
+const all = (await getCollection('entries')).sort((a, b) => a.data.order - b.data.order);
+const roles = all.filter((e) => e.data.kind === 'role');
+const projects = all.filter((e) => e.data.kind === 'project');
+
+const title = lens === 'neutral'
+  ? `${profile.name}: ${profile.tagline}`
+  : `${profile.name}: ${LENS_LABEL[lens]}`;
+const description = `${profile.name}, ${profile.tagline.toLowerCase()}. Roles at Royal Caribbean and Akamai, plus projects, with photos and diagrams.`;
+---
+<Base title={title} description={description} lens={lens}>
+  <Hero profile={profile} lens={lens} />
+
+  <main>
+    <section class="section wrap" id="experience">
+      <hr class="divider" />
+      <div class="section-head reveal">
+        <p class="label">01 / Experience</p>
+        <h2 class="section-title">Where I've <em>worked.</em></h2>
+      </div>
+      <div class="list">
+        {roles.map((entry, i) => <Entry entry={entry} lens={lens} index={i} />)}
+      </div>
+    </section>
+
+    <section class="section wrap" id="projects">
+      <hr class="divider" />
+      <div class="section-head reveal">
+        <p class="label">02 / Projects</p>
+        <h2 class="section-title">Things I've <em>built.</em></h2>
+      </div>
+      <div class="list">
+        {projects.map((entry, i) => <Entry entry={entry} lens={lens} index={i + roles.length} />)}
+      </div>
+    </section>
+  </main>
+
+  <Contact contact={profile.contact} location={profile.location} />
+
+  <footer class="wrap label">
+    <span>© {new Date().getFullYear()} {profile.name}</span>
+    <a href={profile.repo} target="_blank" rel="noopener">Built with Astro · source code ↗</a>
+  </footer>
+
+  <Viewer />
+</Base>
+
+<style>
+  .section-head { margin-top: clamp(48px, 8vw, 96px); }
+  .list { border-bottom: 1px solid var(--line); }
+  footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: clamp(72px, 10vw, 120px) 40px; }
+  footer a { text-decoration: none; }
+</style>
