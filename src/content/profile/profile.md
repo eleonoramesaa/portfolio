@@ -3,7 +3,7 @@ name: Eleonora Mesa
 tagline: Technical product builder
 location: Miami, FL
 # Put your photo at public/photos/me/ and set the path, e.g. /photos/me/headshot.jpg
-photo: ""
+photo: "/photos/me/eleonora.jpg"
 about:
   # One paragraph for every page. To give a lens its own version, add `product:` or `engineering:` below.
   neutral: >
